@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Assemblage sans code. Il transporte ffmpeg (et ses bibliothèques), Ghostscript et ExifTool en ressources.
+       L'interface ne le charge que si un outil manque sur le poste, pour le déposer dans le profil, une fois.
+       ffmpeg est pris là où Download Everything a déposé le sien, Ghostscript dans son installation,
+       ExifTool dans outils\tiers de l'atelier (exiftool.exe et son dossier exiftool_files, réunis dans un zip).
+       Autres emplacements : dotnet publish -p:DossierFfmpeg="..." -p:DossierGhostscript="..." -p:DossierExiftool="..." -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>CleanEverything.Charge</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <DossierFfmpeg Condition="'$(DossierFfmpeg)' == ''">$(LOCALAPPDATA)\Download Everything</DossierFfmpeg>
+    <DossierGhostscript Condition="'$(DossierGhostscript)' == ''">$(ProgramW6432)\gs\gs10.08.0</DossierGhostscript>
+    <DossierExiftool Condition="'$(DossierExiftool)' == ''">$(MSBuildThisFileDirectory)..\..\..\outils\tiers\exiftool-13.64_64</DossierExiftool>
+  </PropertyGroup>
+
+  <!-- ExifTool, c'est un exe et plus de 500 fichiers à côté : ils voyagent dans un seul zip, déballé au premier lancement. -->
+  <Target Name="ZipperExiftool" BeforeTargets="PrepareForBuild" Condition="Exists('$(DossierExiftool)\exiftool.exe')">
+    <!-- Le chemin se calcule ici : hors d'une cible, le dossier obj n'est pas encore connu. -->
+    <PropertyGroup>
+      <ZipExiftool>$(ProjectDir)$(IntermediateOutputPath)exiftool.zip</ZipExiftool>
+    </PropertyGroup>
+    <MakeDir Directories="$(ProjectDir)$(IntermediateOutputPath)" />
+    <ZipDirectory SourceDirectory="$(DossierExiftool)" DestinationFile="$(ZipExiftool)" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(ZipExiftool)" LogicalName="exiftool.zip" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(DossierFfmpeg)\ffmpeg.ex*;$(DossierFfmpeg)\*.dll;$(DossierFfmpeg)\LICENCE-ffmpeg.tx*"
+                      LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="$(DossierGhostscript)\bin\gswin64c.ex*;$(DossierGhostscript)\bin\gsdll64.dl*"
+                      LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="$(DossierGhostscript)\doc\COPYIN*" LogicalName="LICENCE-ghostscript.txt" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

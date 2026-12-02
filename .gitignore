@@ -1,0 +1,6 @@
+﻿# Dossiers de compilation, recréés par dotnet publish
+bin/
+obj/
+publication/
+*.user
+.vs/
