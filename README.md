@@ -58,14 +58,15 @@ Les anciens formats (`.doc`, `.xls`, `.ppt`, `.rtf`) sont signalés « ancien fo
    une « - Copie », ni un « (1) », et sinon le plus ancien ; pour les photos semblables, la plus grande. On coche et décoche
    à volonté ; double-clic sur un fichier pour le voir dans son dossier.
 4. **Mettre à la corbeille** : les fichiers décochés y partent, après confirmation. Un groupe où plus rien n'est coché est
-   laissé tel quel, pour ne jamais tout jeter par erreur.
+   laissé tel quel, pour ne jamais tout jeter par erreur. Si la corbeille n'a pas la place, la confirmation le dit avant
+   (voir plus bas, « Décisions »).
 
 Raccourci possible : `CleanEverything.exe --doublons "D:\Photos"` ouvre directement la recherche sur ce dossier.
 
 ## Pour le développeur
 
 ```powershell
-dotnet test tests                                     # 30 tests, avec les vrais ExifTool, ffmpeg et Ghostscript du poste
+dotnet test tests                                     # 32 tests, avec les vrais ExifTool, ffmpeg et Ghostscript du poste
 ..\..\outils\construire.ps1 . -Version 1.0.0          # l'exe dans ..\..\sorties\clean-everything\app
 pwsh -File creer-icone.ps1 [-Apercu apercu.png]       # redessine icone.ico (un balai)
 ```
@@ -97,6 +98,12 @@ pwsh -File creer-icone.ps1 [-Apercu apercu.png]       # redessine icone.ico (un 
   comparée une seconde fois parmi les photos, un fichier n'est donc jamais proposé deux fois.
 - **Corbeille par `SHFileOperation`** avec avertissement (03/12/2026) : par défaut, .NET efface pour de bon, sans rien dire,
   un fichier trop gros pour la corbeille. Ici Windows prévient avant.
+- **Alerte quand la corbeille va déborder** (1.0.1, 03/12/2026, demande de Dorian) : la corbeille de Windows a une taille
+  limite par disque (environ 26 Go sur ce PC). La dépasser fait effacer pour de bon, sans rien dire, ce qu'elle contient de
+  plus ancien : c'est arrivé le 03/12/2026 pendant un grand ménage, 21 Go de vieux éléments sont partis. Avant de jeter,
+  l'appli lit ce que contient la corbeille de chaque disque (`SHQueryRecycleBin`) et sa taille limite (réglage de Windows,
+  dans le registre), et si le lot ne tient pas, la confirmation passe en avertissement et dit combien sera perdu. Elle
+  prévient aussi si la corbeille d'un disque est réglée pour effacer directement.
 - **La colonne « Trouvé » ne compte pas « logiciel » après nettoyage** : un PDF réécrit porte le nom de Ghostscript, un
   document Office en Raisonnable garde « Microsoft Office » ; rien de personnel.
 

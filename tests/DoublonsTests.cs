@@ -190,6 +190,47 @@ public sealed class DoublonsTests : IDisposable
         Assert.True(File.Exists(garde));
     }
 
+    [Fact]
+    public void Corbeille_qui_va_deborder_prevenue_avant()
+    {
+        const long Go = 1L << 30;
+        var etats = new Dictionary<string, Corbeille.EtatCorbeille>
+        {
+            [@"C:\"] = new(@"C:\", 23 * Go, 26 * Go, false),   // le cas du 03/12/2026 : 23 Go dedans, 26 au plus
+            [@"D:\"] = new(@"D:\", 1 * Go, 50 * Go, false),
+            [@"E:\"] = new(@"E:\", 0, 10 * Go, true),
+        };
+        Corbeille.EtatCorbeille? Etat(string d) => etats.GetValueOrDefault(d);
+
+        // Tient dans la corbeille : rien à dire.
+        Assert.Empty(Corbeille.Avertissements([(@"C:\a.mp3", 2 * Go), (@"D:\b.mp3", 40 * Go)], Etat));
+
+        // Déborde : on dit combien de ce qu'elle contient déjà sera perdu.
+        var c = Assert.Single(Corbeille.Avertissements([(@"c:\Musique\a.mp3", 20 * Go), (@"C:\b.mp3", 6 * Go), (@"D:\b.mp3", Go)], Etat));
+        Assert.Contains("C:", c);
+        Assert.Contains("26,0 Go", c);
+        Assert.Contains("23,0 Go", c);
+        Assert.Contains("23,0 Go de ce qu'elle contient déjà", c);
+
+        // Plus gros que la corbeille elle-même, et corbeille réglée pour effacer directement.
+        var deux = Corbeille.Avertissements([(@"D:\film.mkv", 60 * Go), (@"E:\x.txt", 10)], Etat);
+        Assert.Equal(2, deux.Count);
+        Assert.Contains("une partie de ces fichiers", deux[0]);
+        Assert.Contains("pas récupérables", deux[1]);
+
+        // Disque inconnu (réseau, clé retirée) : on ne bloque pas.
+        Assert.Empty(Corbeille.Avertissements([(@"Z:\a.bin", 99 * Go)], Etat));
+    }
+
+    [Fact]
+    public void Etat_reel_de_la_corbeille_du_disque_systeme()
+    {
+        var e = Corbeille.Etat(Path.GetTempPath());
+        Assert.NotNull(e);
+        Assert.True(e.Occupe >= 0);
+        Assert.True(e.Maximum is -1 or > 0);
+    }
+
     [Theory]
     [InlineData(@"C:\Photos\a.jpg", @"C:\Users\d\Downloads\a.jpg", 0)]
     [InlineData(@"C:\Photos\a - Copie.jpg", @"C:\Photos\a.jpg", 1)]

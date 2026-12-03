@@ -556,8 +556,15 @@ public partial class FenetrePrincipale : Window
         var question = aJeter.Count == 1
             ? $"Mettre 1 fichier ({poids}) à la corbeille ?"
             : $"Mettre {aJeter.Count:N0} fichiers ({poids}) à la corbeille ?";
-        if (MessageBox.Show(this, question + "\n\nIls restent récupérables depuis la corbeille tant qu'elle n'est pas vidée.",
-                "Clean Everything", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        // La corbeille a une taille limite : la dépasser fait effacer pour de bon, en silence, ce qu'elle contient de plus ancien.
+        var avertissements = Corbeille.Avertissements(aJeter.Select(l => (l.Fichier.Chemin, l.Fichier.Taille)), Corbeille.Etat);
+        var message = avertissements.Count == 0
+            ? question + "\n\nIls restent récupérables depuis la corbeille tant qu'elle n'est pas vidée."
+            : "Attention :\n\n" + string.Join("\n\n", avertissements) +
+              "\n\nPour l'éviter, videz d'abord la corbeille (après y avoir repris ce qui vous sert), ou jetez moins de fichiers à la fois." +
+              "\n\n" + question.Replace(" ?", " quand même ?");
+        if (MessageBox.Show(this, message, "Clean Everything", MessageBoxButton.YesNo,
+                avertissements.Count == 0 ? MessageBoxImage.Question : MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
 
         var arret = new CancellationTokenSource();
         _arret = arret;
@@ -586,7 +593,7 @@ public partial class FenetrePrincipale : Window
         }
 
         var partis = aJeter.Where(l => l.Parti).ToList();
-        TexteEtat.Text = partis.Count == 0 ? "Rien n'est parti" : $"{partis.Count:N0} à la corbeille · {LigneDoublon.Lisible(partis.Sum(l => l.Fichier.Taille))} libérés";
+        TexteEtat.Text = partis.Count == 0 ? "Rien n'est parti" : $"{partis.Count:N0} à la corbeille · {LigneDoublon.Lisible(partis.Sum(l => l.Fichier.Taille))}, rendus au disque quand elle sera vidée";
         if (restes.Count > 0)
         {
             foreach (var r in restes) Ecrire($"Resté en place (ouvert ailleurs, ou refusé) : {r}");
