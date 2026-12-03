@@ -293,8 +293,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Image Source="icone.ico" Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Center"
-                       RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                <Image x:Name="LogoPlaque" Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock Grid.Column="1" Text="CLEAN EVERYTHING" FontFamily="Bahnschrift" FontStretch="SemiCondensed"
                            FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
                 <TextBlock x:Name="TexteVersion" Grid.Column="2" FontFamily="Bahnschrift" FontSize="12" VerticalAlignment="Center"

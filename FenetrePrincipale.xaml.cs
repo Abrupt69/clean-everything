@@ -39,6 +39,7 @@ public partial class FenetrePrincipale : Window
     public FenetrePrincipale()
     {
         InitializeComponent();
+        LogoPlaque.Source = Logo.Charger("icone.ico", 24);
         Liste.ItemsSource = _elements;
         ListeDossiers.ItemsSource = _dossiers;
         ListeGroupes.ItemsSource = _affichage;
